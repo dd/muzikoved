@@ -15,4 +15,6 @@ prepare:
   cue_length_tolerance: 2.0  # допустимое расхождение CUE и длины файла, секунды
   convert_to_flac: true      # WAV, APE, WavPack, ALAC → FLAC
   flac_compression: 8        # уровень сжатия FLAC (0–12)
+  single_file_review_minutes: 20  # без CUE и все файлы длиннее — в ручную проверку
+  fake_flac_command: ""      # проверка на поддельный FLAC, например "fakeflac {file}"
   keep_work_dir: false       # не удалять временную папку (для отладки)
