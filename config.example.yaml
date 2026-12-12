@@ -1,0 +1,18 @@
+# Пример настроек Музыковеда.
+# Скопируйте в config.yaml и укажите путь через --config или MUZIKOVED_CONFIG.
+# Любое значение можно переопределить переменной окружения
+# MUZIKOVED_<РАЗДЕЛ>__<КЛЮЧ>, например MUZIKOVED_PATHS__LIBRARY=/music.
+
+paths:
+  downloads: /downloads    # исходные скачанные файлы, сервис только читает
+  inbox: /inbox            # альбомы, скачанные не через Lidarr
+  work: /work              # временные копии на время подготовки
+  quarantine: /quarantine  # битые файлы и поддельный FLAC
+  library: /library        # готовая библиотека, пишет только beets
+  data: /data              # база сервиса и база beets
+
+prepare:
+  cue_length_tolerance: 2.0  # допустимое расхождение CUE и длины файла, секунды
+  convert_to_flac: true      # WAV, APE, WavPack, ALAC → FLAC
+  flac_compression: 8        # уровень сжатия FLAC (0–12)
+  keep_work_dir: false       # не удалять временную папку (для отладки)

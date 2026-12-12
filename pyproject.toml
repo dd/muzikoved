@@ -1,0 +1,23 @@
+[project]
+name = "muzikoved"
+version = "0.1.0"
+description = "Обработка музыки после скачивания: разбивка по CUE, починка тегов, MusicBrainz через beets"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mutagen>=1.47",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+muzikoved = "muzikoved.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
