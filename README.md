@@ -336,6 +336,8 @@ docker run -d --name muzikoved --user 1000:1000 -p 8790:8790 \
   ghcr.io/dd/muzikoved:dev
 ```
 
+Для TrueNAS есть готовый [YAML](deploy/truenas-custom-app.yaml).
+
 Все настройки с пояснениями — в [config.example.yaml](config.example.yaml). Проверка, что сервис жив: `GET /health`.
 
 Команды, пока нет веб-интерфейса (`docker exec muzikoved muzikoved …`):
