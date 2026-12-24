@@ -1,0 +1,52 @@
+# TrueNAS SCALE: Apps → Discover Apps → меню (⋮) → Install via YAML.
+#
+# Перед вставкой замените /mnt/tank/... на свои пути. Папки должны уже
+# существовать и принадлежать пользователю apps (568:568), иначе Docker создаст
+# их от root и сервис не сможет в них писать. /config может быть пустой.
+#
+# Для пробы укажите отдельную пустую папку вместо настоящей библиотеки.
+services:
+  muzikoved:
+    image: ghcr.io/dd/muzikoved:dev
+    pull_policy: always
+    user: "568:568"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 2g
+    environment:
+      TZ: UTC
+      # Связь с Lidarr необязательна. Как настроить сам Lidarr — в README.
+      # MUZIKOVED_LIDARR__URL: http://host.docker.internal:8686
+      # MUZIKOVED_LIDARR__API_KEY: <Lidarr → Settings → General → API Key>
+      # MUZIKOVED_SERVER__WEBHOOK_PASSWORD: <случайная строка латиницей>
+      # Как Lidarr видит эти папки, если внутри него пути другие:
+      # MUZIKOVED_LIDARR__DOWNLOADS_PATH: /downloads
+      # MUZIKOVED_LIDARR__LIBRARY_PATH: /music
+    ports:
+      - "8790:8790"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - /mnt/tank/apps/muzikoved/config:/config:ro
+      - /mnt/tank/apps/muzikoved/data:/data
+      - /mnt/tank/apps/muzikoved/work:/work
+      - /mnt/tank/apps/muzikoved/quarantine:/quarantine
+      - /mnt/tank/music/inbox:/inbox:ro
+      - /mnt/tank/music/library:/library
+      # Нужна только для Lidarr:
+      # - /mnt/tank/downloads:/downloads:ro
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8790/health', timeout=5)"]
+      interval: 60s
+      timeout: 10s
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
