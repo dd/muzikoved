@@ -68,9 +68,45 @@ class Prepare:
 
 
 @dataclass
+class Match:
+    """Условия автоматического импорта."""
+
+    max_length_diff: float = 15.0
+    """Насколько (в секундах) трек может отличаться по длительности от релиза."""
+
+
+@dataclass
+class Lidarr:
+    """Связь с Lidarr. Необязательна: без адреса сервис работает сам по себе."""
+
+    url: str = ""
+    """Адрес Lidarr, например ``http://lidarr:8686``. Пусто — не использовать."""
+    api_key: str = ""
+    downloads_path: str = ""
+    """Как Lidarr видит папку загрузок. Пусто — так же, как сервис."""
+    library_path: str = ""
+    """Как Lidarr видит библиотеку. Пусто — так же, как сервис."""
+
+
+@dataclass
+class Server:
+    """Постоянно работающий сервис."""
+
+    host: str = "0.0.0.0"
+    port: int = 8790
+    webhook_password: str = ""
+    """Пароль вебхука Lidarr (поле Password, имя пользователя любое), латиницей."""
+    poll_seconds: float = 60.0
+    """Как часто проверять «Входящие» и загрузки Lidarr."""
+
+
+@dataclass
 class Settings:
     paths: Paths = field(default_factory=Paths)
     prepare: Prepare = field(default_factory=Prepare)
+    match: Match = field(default_factory=Match)
+    lidarr: Lidarr = field(default_factory=Lidarr)
+    server: Server = field(default_factory=Server)
 
 
 def load_settings(

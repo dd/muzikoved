@@ -5,12 +5,16 @@ description = "Обработка музыки после скачивания: 
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "beets==2.15.0",
+    "fastapi>=0.115",
     "mutagen>=1.47",
     "pyyaml>=6.0",
+    "requests>=2.32",
+    "uvicorn>=0.30",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff==0.14.1"]
+dev = ["pytest>=8", "httpx>=0.27", "ruff==0.14.1"]
 
 [project.scripts]
 muzikoved = "muzikoved.cli:main"
