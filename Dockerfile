@@ -17,4 +17,5 @@ RUN pip install .
 USER 1000:1000
 
 ENTRYPOINT ["muzikoved"]
-CMD ["--help"]
+EXPOSE 8790
+CMD ["serve"]
