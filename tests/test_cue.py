@@ -1,8 +1,14 @@
 import pytest
 
-from muzikoved.prepare.cue import CueError, check_against_duration, format_time, parse_cue, parse_time
+from muzikoved.prepare.cue import (
+    CueError,
+    check_against_duration,
+    format_time,
+    parse_cue,
+    parse_time,
+)
 
-SAMPLE = '''REM GENRE Rock
+SAMPLE = """REM GENRE Rock
 REM DATE 1988
 PERFORMER "Кино"
 TITLE "Группа крови"
@@ -18,7 +24,7 @@ FILE "CD.wav" WAVE
   TRACK 03 AUDIO
     TITLE "AC\\DC's «track»"
     INDEX 01 08:00:00
-'''
+"""
 
 
 def test_parse():
@@ -37,7 +43,9 @@ def test_parse():
 
 def test_parse_mojibake_titles():
     broken = "Ãðóïïà êðîâè"  # «Группа крови» в CP1251, прочитанная как Latin-1
-    sheet = parse_cue(f'TITLE "{broken}"\nFILE "a.flac" WAVE\n TRACK 01 AUDIO\n  INDEX 01 00:00:00\n')
+    sheet = parse_cue(
+        f'TITLE "{broken}"\nFILE "a.flac" WAVE\n TRACK 01 AUDIO\n  INDEX 01 00:00:00\n'
+    )
     assert sheet.title == "Группа крови"
 
 

@@ -20,8 +20,19 @@ Tags = dict[str, list[str]]
 
 # Поля, которые переносим при конвертации и разрезке.
 TEXT_FIELDS = (
-    "title", "artist", "album", "albumartist", "date", "genre", "tracknumber",
-    "tracktotal", "discnumber", "disctotal", "composer", "isrc", "comment",
+    "title",
+    "artist",
+    "album",
+    "albumartist",
+    "date",
+    "genre",
+    "tracknumber",
+    "tracktotal",
+    "discnumber",
+    "disctotal",
+    "composer",
+    "isrc",
+    "comment",
 )
 
 

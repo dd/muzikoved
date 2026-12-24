@@ -9,8 +9,24 @@ from dataclasses import dataclass
 from pathlib import Path
 
 AUDIO_EXTENSIONS = {
-    ".flac", ".wav", ".aiff", ".aif", ".ape", ".wv", ".tta", ".m4a", ".alac",
-    ".mp3", ".ogg", ".oga", ".opus", ".aac", ".wma", ".mpc", ".dsf", ".dff",
+    ".flac",
+    ".wav",
+    ".aiff",
+    ".aif",
+    ".ape",
+    ".wv",
+    ".tta",
+    ".m4a",
+    ".alac",
+    ".mp3",
+    ".ogg",
+    ".oga",
+    ".opus",
+    ".aac",
+    ".wma",
+    ".mpc",
+    ".dsf",
+    ".dff",
 }
 
 # Кодеки без потерь (как их называет ffprobe).
@@ -51,10 +67,20 @@ def _run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
 
 
 def probe(path: Path) -> AudioInfo:
-    result = _run([
-        "ffprobe", "-v", "error", "-print_format", "json",
-        "-show_format", "-show_streams", "-select_streams", "a:0", str(path),
-    ])
+    result = _run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-print_format",
+            "json",
+            "-show_format",
+            "-show_streams",
+            "-select_streams",
+            "a:0",
+            str(path),
+        ]
+    )
     if result.returncode != 0:
         raise AudioError(f"{path.name}: ffprobe не смог прочитать файл: {result.stderr.strip()}")
     data = json.loads(result.stdout or "{}")
@@ -95,8 +121,16 @@ def cut(
         trim = f"atrim=start_sample={round(start * rate)}"
         if end is not None:
             trim += f":end_sample={round(end * rate)}"
-        cmd += ["-i", str(info.path), "-map", "0:a:0", "-map_metadata", "-1",
-                "-af", f"{trim},asetpts=PTS-STARTPTS"]
+        cmd += [
+            "-i",
+            str(info.path),
+            "-map",
+            "0:a:0",
+            "-map_metadata",
+            "-1",
+            "-af",
+            f"{trim},asetpts=PTS-STARTPTS",
+        ]
         cmd += _flac_args(info, flac_compression)
     else:
         cmd += ["-ss", f"{start:.6f}"]
@@ -113,8 +147,21 @@ def to_flac(info: AudioInfo, out: Path, flac_compression: int = 8) -> None:
     """Перевести lossless-файл в FLAC без потерь."""
     if not info.lossless:
         raise AudioError(f"{info.path.name}: lossy нельзя переводить в FLAC")
-    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(info.path),
-           "-map", "0:a:0", "-map_metadata", "-1", *_flac_args(info, flac_compression), str(out)]
+    cmd = [
+        "ffmpeg",
+        "-nostdin",
+        "-v",
+        "error",
+        "-y",
+        "-i",
+        str(info.path),
+        "-map",
+        "0:a:0",
+        "-map_metadata",
+        "-1",
+        *_flac_args(info, flac_compression),
+        str(out),
+    ]
     result = _run(cmd)
     if result.returncode != 0:
         raise AudioError(f"{info.path.name}: не удалось перевести в FLAC: {result.stderr.strip()}")
@@ -166,10 +213,25 @@ def _check_flac_md5(path: Path, info: AudioInfo) -> str | None:
     if bits not in (8, 16, 24, 32):
         return _NO_MD5
     codec = {8: "pcm_s8", 16: "pcm_s16le", 24: "pcm_s24le", 32: "pcm_s32le"}[bits]
-    result = _run([
-        "ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-map", "0:a:0",
-        "-c:a", codec, "-f", "hash", "-hash", "md5", "-",
-    ])
+    result = _run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-v",
+            "error",
+            "-i",
+            str(path),
+            "-map",
+            "0:a:0",
+            "-c:a",
+            codec,
+            "-f",
+            "hash",
+            "-hash",
+            "md5",
+            "-",
+        ]
+    )
     if result.returncode != 0:
         return result.stderr.strip() or "ffmpeg: ошибка декодирования"
     actual = result.stdout.strip().partition("=")[2]

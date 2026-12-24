@@ -31,17 +31,34 @@ FILE "{name}" WAVE
 """
 
 
-def make_image(folder: Path, name="CD.flac", codec=FLAC, seconds=10.0, cue_name="CD.wav", third="07"):
+def make_image(
+    folder: Path, name="CD.flac", codec=FLAC, seconds=10.0, cue_name="CD.wav", third="07"
+):
     make_tone(folder / name, seconds, codec)
-    (folder / "CD.cue").write_bytes(CUE_TEMPLATE.format(name=cue_name, third=third).encode("cp1251"))
+    (folder / "CD.cue").write_bytes(
+        CUE_TEMPLATE.format(name=cue_name, third=third).encode("cp1251")
+    )
     return folder
 
 
 def samples(path: Path) -> int:
     out = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "a:0", "-count_packets", "-show_entries",
-         "stream=duration_ts", "-of", "csv=p=0", str(path)],
-        capture_output=True, text=True, check=True,
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "a:0",
+            "-count_packets",
+            "-show_entries",
+            "stream=duration_ts",
+            "-of",
+            "csv=p=0",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.strip()
     return int(out)
 
@@ -139,6 +156,7 @@ def test_wav_converted_to_flac_with_tags(tmp_path, settings):
     src = tmp_path / "album"
     wav = make_tone(src / "01 - Track.wav", 2, ["-c:a", "pcm_s24le"])
     from muzikoved.prepare.tags import write_tags
+
     write_tags(wav, {"title": ["Песня"], "artist": ["Исполнитель"]})
 
     r = prepare_album(src, settings)
@@ -153,7 +171,7 @@ def test_broken_flac_goes_to_quarantine(tmp_path, settings):
     src = tmp_path / "album"
     good = make_tone(src / "01.flac", 5, FLAC)
     data = good.read_bytes()
-    good.write_bytes(data[: len(data) // 2] + b"\x00" * 1000 + data[len(data) // 2 + 1000:])
+    good.write_bytes(data[: len(data) // 2] + b"\x00" * 1000 + data[len(data) // 2 + 1000 :])
 
     r = prepare_album(src, settings)
     assert r.status is Status.QUARANTINE

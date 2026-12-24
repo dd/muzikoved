@@ -125,7 +125,9 @@ def _run_steps(work: Path, settings: Settings, result: PrepareResult) -> None:
     tracks: list[Path] = list(loose)
     for disc, image in enumerate(images, 1):
         try:
-            cue.check_against_duration(image.cue_file, image.audio.duration, opts.cue_length_tolerance)
+            cue.check_against_duration(
+                image.cue_file, image.audio.duration, opts.cue_length_tolerance
+            )
         except CueError as exc:
             raise _Stop(Status.REVIEW, f"{image.cue_path.name}: {exc}") from None
         disc_info = (disc, len(images)) if len(images) > 1 else None
@@ -246,8 +248,11 @@ def _split_image(
 
         track_tags: tags.Tags = {
             "album": [sheet.title] if sheet.title else base_tags.get("album", []),
-            "albumartist": [sheet.performer] if sheet.performer else base_tags.get("albumartist", []),
-            "artist": [track.performer or sheet.performer] if (track.performer or sheet.performer)
+            "albumartist": [sheet.performer]
+            if sheet.performer
+            else base_tags.get("albumartist", []),
+            "artist": [track.performer or sheet.performer]
+            if (track.performer or sheet.performer)
             else base_tags.get("artist", []),
             "title": [title],
             "tracknumber": [str(track.number)],
@@ -307,13 +312,20 @@ def _fake_flac_check(path: Path, command: str) -> str | None:
     if proc.returncode == 1:
         return (proc.stdout.strip() or proc.stderr.strip() or "детектор сообщил о подделке")[:500]
     if proc.returncode != 0:
-        log.warning("детектор поддельного FLAC завершился с кодом %s: %s", proc.returncode, proc.stderr.strip())
+        log.warning(
+            "детектор поддельного FLAC завершился с кодом %s: %s",
+            proc.returncode,
+            proc.stderr.strip(),
+        )
     return None
 
 
 def _copy_to_work(source: Path, work_root: Path) -> Path:
     work_root.mkdir(parents=True, exist_ok=True)
-    work = work_root / f"{safe_name(source.stem if source.is_file() else source.name)}-{uuid.uuid4().hex[:8]}"
+    work = (
+        work_root
+        / f"{safe_name(source.stem if source.is_file() else source.name)}-{uuid.uuid4().hex[:8]}"
+    )
     if source.is_dir():
         shutil.copytree(source, work, symlinks=False)
     else:

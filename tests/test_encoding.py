@@ -2,7 +2,13 @@ import pytest
 
 from muzikoved.prepare.encoding import decode_bytes, fix_mojibake
 
-RUSSIAN = ["Кино", "Группа крови", "Закрой за мной дверь, я ухожу", "Ария - Герой асфальта (1987)", "Кино - Live"]
+RUSSIAN = [
+    "Кино",
+    "Группа крови",
+    "Закрой за мной дверь, я ухожу",
+    "Ария - Герой асфальта (1987)",
+    "Кино - Live",
+]
 
 
 @pytest.mark.parametrize("text", RUSSIAN)
@@ -18,8 +24,20 @@ def test_fix_mojibake(text, real, misread):
 
 @pytest.mark.parametrize(
     "text",
-    ["Björk", "Café del Mar", "Sigur Rós", "Motörhead", "Mötley Crüe", "naïve", "Ó Paradis",
-     "Кино", "Hello", "", "Ãœber", "AC/DC — «Live»"],
+    [
+        "Björk",
+        "Café del Mar",
+        "Sigur Rós",
+        "Motörhead",
+        "Mötley Crüe",
+        "naïve",
+        "Ó Paradis",
+        "Кино",
+        "Hello",
+        "",
+        "Ãœber",
+        "AC/DC — «Live»",
+    ],
 )
 def test_leaves_normal_text(text):
     assert fix_mojibake(text) == text
