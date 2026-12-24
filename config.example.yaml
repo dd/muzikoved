@@ -1,5 +1,6 @@
 # Пример настроек Музыковеда.
-# Скопируйте в config.yaml и укажите путь через --config или MUZIKOVED_CONFIG.
+# Скопируйте в /config/config.yaml (в контейнере) или укажите свой путь
+# через --config или MUZIKOVED_CONFIG. Файл необязателен.
 # Любое значение можно переопределить переменной окружения
 # MUZIKOVED_<РАЗДЕЛ>__<КЛЮЧ>, например MUZIKOVED_PATHS__LIBRARY=/music.
 

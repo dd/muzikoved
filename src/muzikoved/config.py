@@ -5,7 +5,8 @@
 
 Переменная окружения строится как ``MUZIKOVED_<РАЗДЕЛ>__<КЛЮЧ>``,
 например ``MUZIKOVED_PATHS__LIBRARY=/music``.
-Путь к YAML-файлу берётся из ``--config`` или ``MUZIKOVED_CONFIG``.
+Путь к YAML-файлу берётся из ``--config`` или ``MUZIKOVED_CONFIG``. Если он не
+задан, читается ``/config/config.yaml``, когда такой файл есть.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ import yaml
 
 ENV_PREFIX = "MUZIKOVED_"
 CONFIG_ENV = "MUZIKOVED_CONFIG"
+DEFAULT_CONFIG = Path("/config/config.yaml")
 
 
 class ConfigError(ValueError):
@@ -80,6 +82,8 @@ def load_settings(
     settings = Settings()
 
     path = config_file or env.get(CONFIG_ENV)
+    if not path and DEFAULT_CONFIG.is_file():
+        path = DEFAULT_CONFIG
     if path:
         path = Path(path)
         if not path.is_file():
@@ -106,7 +110,7 @@ def _apply_env(settings: Settings, env: Mapping[str, str]) -> None:
     for name, value in env.items():
         if not name.startswith(ENV_PREFIX) or name == CONFIG_ENV:
             continue
-        rest = name[len(ENV_PREFIX):]
+        rest = name[len(ENV_PREFIX) :]
         if "__" not in rest:
             continue
         section_name, key = (part.lower() for part in rest.split("__", 1))

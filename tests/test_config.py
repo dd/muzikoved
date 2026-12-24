@@ -17,7 +17,9 @@ def test_yaml_then_env(tmp_path):
         "paths:\n  library: /music\n  inbox: /in\nprepare:\n  cue_length_tolerance: 5\n",
         encoding="utf-8",
     )
-    s = load_settings(cfg, env={"MUZIKOVED_PATHS__LIBRARY": "/other", "MUZIKOVED_PREPARE__CONVERT_TO_FLAC": "no"})
+    s = load_settings(
+        cfg, env={"MUZIKOVED_PATHS__LIBRARY": "/other", "MUZIKOVED_PREPARE__CONVERT_TO_FLAC": "no"}
+    )
     assert s.paths.library == Path("/other")
     assert s.paths.inbox == Path("/in")
     assert s.prepare.cue_length_tolerance == 5.0
@@ -40,6 +42,14 @@ def test_bad_yaml(tmp_path, text):
     cfg.write_text(text, encoding="utf-8")
     with pytest.raises(ConfigError):
         load_settings(cfg, env={})
+
+
+def test_default_config_file_is_optional(tmp_path, monkeypatch):
+    cfg = tmp_path / "config.yaml"
+    monkeypatch.setattr("muzikoved.config.DEFAULT_CONFIG", cfg)
+    assert load_settings(env={}).paths.library == Path("/library")
+    cfg.write_text("paths:\n  library: /music\n", encoding="utf-8")
+    assert load_settings(env={}).paths.library == Path("/music")
 
 
 def test_missing_file():
