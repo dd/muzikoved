@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import logging
 import os
 import shutil
@@ -42,8 +43,15 @@ ATTENTION = ("review", "quarantine", "failed")
 class Service:
     def __init__(self, settings: Settings):
         self.settings = settings
-        self.store = Store(settings.paths.data / "muzikoved.db")
-        self.library = MusicLibrary(settings, self.store)
+        data = settings.paths.data
+        data.mkdir(parents=True, exist_ok=True)
+        if not os.access(data, os.W_OK):
+            raise PermissionError(f"нет прав на запись в папку данных {data}")
+        # Команда и сервис могут стартовать одновременно: базы создаёт кто-то один.
+        with open(data / ".lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            self.store = Store(data / "muzikoved.db")
+            self.library = MusicLibrary(settings, self.store)
         self.lidarr = LidarrClient(settings) if settings.lidarr.url else None
         self._inbox_seen: dict[str, str] = {}
 
